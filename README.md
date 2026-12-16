@@ -24,11 +24,11 @@ The application includes user authentication and ownership-based access control 
 
 **Registration**
 
-<img src="./demo/register.gif" width="700" />
+<img src="./demo/register.gif" width="350" />
 
 **Login**
 
-<img src="./demo/login.gif" width="700" />
+<img src="./demo/login.gif" width="350" />
 
 ### 2. Application Management
 
@@ -40,15 +40,15 @@ The application includes user authentication and ownership-based access control 
 
 **Add Application**
 
-<img src="./demo/add-application.gif" width="700" />
+<img src="./demo/add-application.gif" width="350" />
 
 **Edit Application**
 
-<img src="./demo/edit-application.gif" width="700" />
+<img src="./demo/edit-application.gif" width="350" />
 
 **Delete Application**
 
-<img src="./demo/delete-application.gif" width="700" />
+<img src="./demo/delete-application.gif" width="350" />
 
 ### 3. Application Tracking
 
@@ -59,11 +59,11 @@ The application includes user authentication and ownership-based access control 
 
 **Drag and Drop**
 
-<img src="./demo/drag-and-drop.gif" width="700" />
+<img src="./demo/drag-and-drop.gif" width="350" />
 
 **Search Applications**
 
-<img src="./demo/search.gif" width="700" />
+<img src="./demo/search.gif" width="350" />
 
 ---
 
