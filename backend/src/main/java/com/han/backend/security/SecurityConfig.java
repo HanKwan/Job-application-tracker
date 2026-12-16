@@ -11,6 +11,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -21,13 +22,25 @@ public class SecurityConfig {
     // check if the requests against the rules
     @Bean
     public SecurityFilterChain securityFilterChain(
-            HttpSecurity http,
+            HttpSecurity http,  // using spring security
             DaoAuthenticationProvider authenticationProvider,
             SecurityContextRepository securityContextRepository) throws Exception {
 
+        // config httpOnly to false for csrf so react/js can read
+        CookieCsrfTokenRepository csrfTokenRepository =
+                CookieCsrfTokenRepository.withHttpOnlyFalse();
+
+        // config samSite to Lax to prevent requests sent from other sites
+        csrfTokenRepository.setCookieCustomizer(
+                cookie -> cookie.sameSite("Lax")
+        );
+
         http
             .cors(Customizer.withDefaults())
-            .csrf(csrf -> csrf.spa())
+                .csrf(csrf -> csrf
+                        .spa()
+                        .csrfTokenRepository(csrfTokenRepository)
+                )
             .authenticationProvider(authenticationProvider)
             .securityContext(context -> context
                     .securityContextRepository(securityContextRepository))

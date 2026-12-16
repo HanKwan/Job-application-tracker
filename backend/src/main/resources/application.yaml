@@ -4,7 +4,15 @@ spring:
     username: root
     password: root
 
-  jpa:
-    hibernate:
-      ddl-auto: update
-    show-sql: true
+jpa:
+  hibernate:
+    ddl-auto: update
+  show-sql: true
+
+# for SameSite cookie attribute for session id
+# httpOnly is on by default
+server:
+  servlet:
+    session:
+      cookie:
+        same-site: lax
