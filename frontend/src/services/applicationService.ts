@@ -1,7 +1,7 @@
 import type { CreateApplicationType } from "../types/AppType";
 import { getCsrfHeaders } from "./authService";
 
-const API_URL = "http://localhost:8080/api/applications";
+const API_URL = "/api/applications";
 
 export const getApplications = async () => {
     const response = await fetch(API_URL, {

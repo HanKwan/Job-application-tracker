@@ -26,5 +26,15 @@ services:
       timeout: 5s
       retries: 10
 
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    container_name: job-tracker-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
 volumes:
   mysql-data:
