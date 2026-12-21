@@ -8,9 +8,13 @@ A full-stack web application for managing job applications and tracking recruitm
 
 ## Overview
 
-Job Application Tracker helps users organize their job search in one place. Users can manage applications, track recruitment progress, and keep their application information organized through an interactive Kanban-style board.
+Job Application Tracker is a full-stack web application for managing job applications and tracking recruitment progress. Users can organize their applications through an interactive Kanban-style board.
 
-The application includes user authentication and ownership-based access control to ensure that each user's application data remains private.
+就職活動における応募情報や選考状況を管理するフルスタックWebアプリケーションです。カンバン形式のボードを使って、応募状況を視覚的に管理できます。
+
+The application includes session-based authentication and ownership-based access control to help protect users' personal application data.
+
+セッションベースの認証とユーザーごとのアクセス制御を実装し、応募情報を安全に管理できるようにしています。
 
 ## Features
 
@@ -75,12 +79,13 @@ The application includes user authentication and ownership-based access control 
 | Backend | Java 21, Spring Boot, Spring Data JPA |
 | Database | MySQL |
 | Authentication | HTTP Session, BCrypt |
-| Security | CSRF Protection, Ownership-based Access Control |
+| Security | CSRF Protection, Ownership-based Access Control, Cookie Security, Content Security Policy |
+| Infrastructure | Docker, Docker Compose |
 | Communication | REST API |
 
 ## Architecture
 
-The application follows a frontend-backend architecture.
+The application follows a frontend-backend architecture with separate components for the frontend, backend, and database.
 
 **Frontend**
 - React handles the user interface and application state.
@@ -95,33 +100,68 @@ The application follows a frontend-backend architecture.
 - MySQL stores user accounts and job application records.
 - Each application is associated with its owner through a user relationship.
 
+**Container Environment**
+- Docker Compose manages the frontend, backend, and database services.
+- Containers communicate through a dedicated Docker network.
+- Environment variables are used to manage configuration.
+- Database data is persisted using a Docker volume.
+
+## Security
+
+Security has been considered in both application development and the container environment.
+
+アプリケーションの開発だけでなく、実行環境のセキュリティにも配慮しています。
+
+**Application Security**
+
+- BCrypt password hashing — BCryptによるパスワードのハッシュ化
+- Session-based authentication with Spring Security — Spring Securityを利用したセッションベースの認証
+- CSRF protection — CSRF対策
+- Ownership-based authorization — ユーザーごとのデータアクセス制御
+- SameSite and HttpOnly cookie settings — CookieのSameSite・HttpOnly設定
+- Content Security Policy (CSP) — CSPによるスクリプトなどの読み込み元の制限
+
+**Container Security**
+
+- Non-root user (`appuser`) — root権限を使用しないコンテナ実行
+- Dropped Linux capabilities — 不要なLinux capabilitiesの削除
+- No privilege escalation — 権限昇格の防止
+- Read-only filesystem — 読み取り専用ファイルシステム
+- `tmpfs` for temporary writable storage — 一時的な書き込み領域へのtmpfsの使用
+- Restricted MySQL application user — 必要な権限に制限したMySQLアプリケーションユーザーの使用
+
+These measures follow the principle of least privilege and help reduce the potential impact of a security compromise.
+
+最小権限の原則を意識し、コンテナやデータベースに必要以上の権限を与えないことで、万が一侵害された場合の影響を抑えることを目指しています。
+
 ## What I Learned
 
 - Building a full-stack application using React and Spring Boot
 - Designing and implementing REST APIs
 - Managing frontend and backend communication
-- Implementing session-based authentication
+- Implementing session-based authentication and authorization
 - Understanding password hashing and CSRF protection
+- Configuring secure cookie settings and HTTP security headers
 - Designing relational database structures
-- Implementing ownership-based authorization
-- Organizing application components and backend services
+- Managing multi-container environments with Docker Compose
+- Applying container security practices and the principle of least privilege
 
 ## Future Improvements
 
 - Application sorting and advanced filtering
-- Recruitment deadline and email tracking
+- Recruitment deadlines and email tracking
 - To-do and memo features
 - AI-powered job description analysis
-- Docker containerization
 - Cloud deployment using AWS
 
-## Running Locally
+---
+
+## Running Locally with Docker
 
 ### Prerequisites
 
-- Node.js
-- Java 21
-- MySQL
+- Git
+- Docker Desktop (including Docker Compose)
 
 ### 1. Clone the repository
 
@@ -130,40 +170,31 @@ git clone https://github.com/HanKwan/Job-application-tracker.git
 cd Job-application-tracker
 ```
 
-### 2. Database Setup
+### 2. Build and start the application
 
-Create the MySQL database:
-
-```sql
-CREATE DATABASE job_tracker;
-```
-
-Configure the database connection in the backend application configuration.
-
-### 3. Start the Backend
-
-For Windows:
+Navigate to the backend directory, where the Docker Compose file is located.
 
 ```bash
 cd backend
-mvnw.cmd spring-boot:run
+docker compose up --build
 ```
 
-For macOS / Linux:
+This command builds the frontend and backend images, starts the containers, and initializes the MySQL database.
+
+### 3. Access the application
+
+Once the containers are running, open the frontend in your browser:
+
+- **Application:** http://localhost:5173
+
+The React frontend communicates with the Spring Boot backend through REST APIs running on port `8080`.
+
+### 4. Stop the application
+
+Press `Ctrl + C` in the terminal, then run:
 
 ```bash
-cd backend
-./mvnw spring-boot:run
+docker compose down
 ```
 
-### 4. Start the Frontend
-
-Open another terminal:
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-Open the local URL displayed by Vite in your terminal.
+Database data is stored in a Docker volume and is preserved when the containers are stopped and removed.
