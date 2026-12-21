@@ -13,7 +13,16 @@ FROM eclipse-temurin:21-jre
 
 WORKDIR /app
 
+# Create a dedicated non-root user
+RUN useradd --system --create-home appuser
+
 COPY --from=build /app/target/*.jar app.jar
+
+# Give appuser ownership of the application directory
+RUN chown -R appuser:appuser /app
+
+# Run the application as appuser
+USER appuser
 
 EXPOSE 8080
 

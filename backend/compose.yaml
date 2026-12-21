@@ -4,24 +4,38 @@ services:
     container_name: job-tracker-backend
     ports:
       - "8080:8080"
+
     environment:
       DB_URL: jdbc:mysql://db:3306/job_tracker
-      DB_USERNAME: root
-      DB_PASSWORD: root
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+
     depends_on:
       db:
         condition: service_healthy
+    
+    # container security
+    cap_drop:
+      - ALL
+
+    security_opt:
+      - no-new-privileges:true
+
+    read_only: true
+    
+    tmpfs:
+      - /tmp
 
   db:
     image: mysql:8.4
     container_name: job-tracker-db
     environment:
       MYSQL_DATABASE: job_tracker
-      MYSQL_ROOT_PASSWORD: root
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
     volumes:
       - mysql-data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD}"]
       interval: 5s
       timeout: 5s
       retries: 10
