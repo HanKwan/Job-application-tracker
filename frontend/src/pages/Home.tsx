@@ -34,7 +34,25 @@ function Home({ onLogout }: HomeProps) {
     };
 
     useEffect(() => {
-        loadApplications();
+        let ignore = false;
+
+        const fetchApplications = async () => {
+            try {
+                const data = await getApplications();
+
+                if (!ignore) {
+                    setAppliedApp(data);
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        };
+
+        fetchApplications();
+
+        return () => {
+            ignore = true;
+        };
     }, []);
 
     useEffect(() => {
